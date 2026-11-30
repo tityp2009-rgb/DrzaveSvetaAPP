@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Text, View } from 'react-native';
+import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
 
 type Country = {
   name: string;
@@ -22,7 +22,7 @@ export default function HomeScreen() {
   }, []);
 
    return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.container}>
       <Text>Seznam držav</Text>
       <Text>Število držav: {countries.length}</Text>
 
@@ -31,12 +31,12 @@ export default function HomeScreen() {
         data={countries}
         keyExtractor={(item) => item.alpha3Code}
         renderItem={({ item }) => (
-          <View>
+          <View style={styles.country}>
             <Image
       source={{ uri: item.flags.png }}
-      style={{ width: 60, height: 40 }}
+      style={styles.flag}
     />
-    <Text>{item.name}</Text>
+    <Text style={styles.countryName}>{item.name}</Text>
             
           </View>
         )}
@@ -46,3 +46,27 @@ export default function HomeScreen() {
   );
   
 }
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f2f4f7',
+    padding: 10,
+  },
+  country: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    padding: 12,
+    marginBottom: 8,
+    borderRadius: 8,
+  },
+  flag: {
+    width: 60,
+    height: 40,
+  },
+  countryName: {
+    fontSize: 18,
+    marginLeft: 15,
+    fontWeight: 'bold',
+  },
+});
