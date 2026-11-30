@@ -15,21 +15,53 @@ type Country = {
 export default function HomeScreen() {
   const [countries, setCountries] = useState<Country[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   async function fetchCountries() {
   setLoading(true);
+  setError(false);
+
+  try {
     const response = await fetch('https://countries.dev/countries');
+
+    if (!response.ok) {
+      throw new Error('Napaka pri nalaganju');
+    }
+
     const data = await response.json();
-  setCountries(data);
-  setLoading(false);
-}
+    setCountries(data);
+
+  } catch {
+    setError(true);
+
+      } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
     fetchCountries();
   }, []);
-if (loading) {
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="blue" />
+        <Text>Nalaganje držav ...</Text>
+      </View>
+    );
+  }
+  if (error) {
   return (
     <View style={styles.container}>
-      <ActivityIndicator size="large" color="blue" />
-      <Text>Nalaganje držav ...</Text>
+      <Text>Napaka pri nalaganju držav.</Text>
+      <Text>Preveri internetno povezavo.</Text>
+
+      <Pressable
+  style={styles.retryButton}
+  onPress={() => fetchCountries()}
+>
+  <Text style={styles.retryText}>Poskusi znova</Text>
+</Pressable>
     </View>
   );
 }
@@ -81,4 +113,16 @@ const styles = StyleSheet.create({
     marginLeft: 15,
     fontWeight: 'bold',
   },
+  retryButton: {
+  backgroundColor: '#2563eb',
+  padding: 12,
+  borderRadius: 8,
+  marginTop: 15,
+},
+retryText: {
+  color: 'white',
+  fontSize: 16,
+  fontWeight: 'bold',
+  textAlign: 'center',
+},
 });
