@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 
 type Country = {
@@ -16,8 +16,14 @@ export default function HomeScreen() {
   const [countries, setCountries] = useState<Country[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  async function fetchCountries() {
+  const [refreshing, setRefreshing] = useState(false);
+  async function fetchCountries(isRefreshing = false) {
+  if (isRefreshing) {
+  setRefreshing(true);
+  await new Promise(resolve => setTimeout(resolve, 2000));
+} else {
   setLoading(true);
+}
   setError(false);
 
   try {
@@ -35,6 +41,7 @@ export default function HomeScreen() {
 
       } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }
 
@@ -73,6 +80,7 @@ export default function HomeScreen() {
       {/* Seznam držav */}
       <FlatList
         data={countries}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchCountries(true)}/>}
         keyExtractor={(item) => item.alpha3Code}
         renderItem={({ item }) => (
           <Pressable style={styles.country} onPress={() => router.push({pathname: '/details',params: {name: item.name,flag: item.flags.png,code: item.alpha3Code,capital: item.capital || 'Ni podatka',region: item.region,population: String(item.population ?? 'Ni podatka'),area: String(item.area ?? 'Ni podatka'),},})}>
