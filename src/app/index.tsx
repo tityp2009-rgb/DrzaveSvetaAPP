@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 
 
 type Country = {
@@ -17,6 +17,7 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [search, setSearch] = useState('');
   async function fetchCountries(isRefreshing = false) {
   if (isRefreshing) {
   setRefreshing(true);
@@ -48,7 +49,9 @@ export default function HomeScreen() {
   useEffect(() => {
     fetchCountries();
   }, []);
-
+      const filteredCountries = countries.filter((country) =>
+      country.name.toLowerCase().includes(search.toLowerCase())
+);
   if (loading) {
     return (
       <View style={styles.container}>
@@ -75,11 +78,16 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <Text>Seznam držav</Text>
-      <Text>Število držav: {countries.length}</Text>
-
-      {/* Seznam držav */}
+      <Text>Število držav: {filteredCountries.length}</Text>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Poišči državo ..."
+        value={search}
+        onChangeText={setSearch}/>
       <FlatList
-        data={countries}
+        data={filteredCountries}
+        ListEmptyComponent={
+        <Text>Ni najdenih držav.</Text>}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchCountries(true)}/>}
         keyExtractor={(item) => item.alpha3Code}
         renderItem={({ item }) => (
@@ -132,5 +140,15 @@ retryText: {
   fontSize: 16,
   fontWeight: 'bold',
   textAlign: 'center',
+},
+searchInput: {
+  backgroundColor: 'white',
+  padding: 12,
+  borderRadius: 8,
+  fontSize: 16,
+  marginTop: 10,
+  marginBottom: 10,
+  borderWidth: 1,
+  borderColor: '#cccccc',
 },
 });
