@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 
 type Country = {
@@ -14,15 +14,25 @@ type Country = {
 
 export default function HomeScreen() {
   const [countries, setCountries] = useState<Country[]>([]);
+  const [loading, setLoading] = useState(true);
   async function fetchCountries() {
+  setLoading(true);
     const response = await fetch('https://countries.dev/countries');
     const data = await response.json();
-    setCountries(data);
-  }
+  setCountries(data);
+  setLoading(false);
+}
   useEffect(() => {
     fetchCountries();
   }, []);
-
+if (loading) {
+  return (
+    <View style={styles.container}>
+      <ActivityIndicator size="large" color="blue" />
+      <Text>Nalaganje držav ...</Text>
+    </View>
+  );
+}
   return (
     <View style={styles.container}>
       <Text>Seznam držav</Text>
